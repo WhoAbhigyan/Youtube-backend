@@ -32,9 +32,75 @@
     text-align: center;
 }
 
+.register__verify {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid var(--border-soft);
+    border-radius: var(--r-md);
+    background: var(--bg-elevated);
+}
+
+.register__verify-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.register__verify-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.register__verify-actions .hint {
+    max-width: 42ch;
+}
+
+.register__verify-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.register__otp-row {
+    display: flex;
+    gap: 10px;
+}
+
+.register__otp-row .btn {
+    height: auto;
+    align-self: stretch;
+}
+
+.register__otp-input {
+    max-width: 200px;
+    font-size: var(--fs-md);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.35em;
+}
+
+.register__resend {
+    align-self: flex-start;
+}
+
 @media (max-width: 620px) {
     .register__grid,
     .register__media {
         grid-template-columns: 1fr;
+    }
+
+    .register__otp-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .register__otp-input {
+        max-width: none;
+        text-align: center;
     }
 }

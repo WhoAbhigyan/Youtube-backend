@@ -28,7 +28,15 @@ export const authApi = {
     watchHistory: () => api.get("/users/watch-history").then(unwrap),
     // POST /api/v1/users/watch-history/:videoId
     addToWatchHistory: (videoId) =>
-        api.post(`/users/watch-history/${videoId}`).then(unwrap)
+        api.post(`/users/watch-history/${videoId}`).then(unwrap),
+    // POST /api/v1/users/send-email-otp  { email }
+    // NOTE: this endpoint puts its success text in `response.data.data`, so the
+    // resolved value from `unwrap` is null. Treat resolution itself as success.
+    sendEmailOTP: (email) => api.post("/users/send-email-otp", { email }).then(unwrap),
+    // POST /api/v1/users/verify-email-otp  { email, otp }
+    // NOTE: same envelope caveat as sendEmailOTP above (resolves with `{}`).
+    verifyEmailOTP: (email, otp) =>
+        api.post("/users/verify-email-otp", { email, otp }).then(unwrap)
     };
 
 export const videoApi = {
