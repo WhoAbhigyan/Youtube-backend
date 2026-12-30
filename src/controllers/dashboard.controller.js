@@ -20,7 +20,6 @@ const getChannelStats=asyncHandler(async(req,res)=>{
     );
 
     const totalVideos=videos.length;
-    
     const totalViews=videos.reduce((acc,video)=>{
         return acc+video.views;
     },0);

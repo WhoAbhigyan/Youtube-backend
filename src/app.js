@@ -34,6 +34,7 @@ import playlistRouter from "./routes/playlist.routes.js"
 import dashboardRouter from "./routes/dashboard.routes.js"
 import videoRouter from "./routes/video.routes.js"
 import healthCheckRouter from "./routes/healthcheck.routes.js"
+import liveStreamRouter from "./routes/liveStream.routes.js"
 
 //Routes
 app.use('/api/v1/users',userRouter)
@@ -46,6 +47,7 @@ app.use('/api/v1/playlist',playlistRouter)
 app.use('/api/v1/dashboard',dashboardRouter)
 app.use('/api/v1/video',videoRouter)
 app.use('/api/v1/healthcheck',healthCheckRouter)
+app.use("/api/v1/livestreams", liveStreamRouter);
 
 //Unknown api route -> json 404 instead of the express html error page
 app.use('/api',(req,res)=>{

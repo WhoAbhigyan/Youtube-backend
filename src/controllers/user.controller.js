@@ -16,7 +16,8 @@ import sendWelcomeEmail from "../utils/sendWelcomeEmail.js";
 //httpOnly cookies are only accepted over plain http in local dev if "secure" is off
 const cookieOptions={
     httpOnly:true,
-    secure:process.env.NODE_ENV==="production"
+    secure:process.env.NODE_ENV==="production",
+    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax"
 }
 
 
@@ -416,7 +417,7 @@ const updateAccountDetails=asyncHandler(async(req,res)=>{
 //update avatar image
 const updateAvatarImage=asyncHandler(async(req,res) => {
     const avatarLocalPath=req.file?.path;
-
+    
     if (!avatarLocalPath) {
         throw new ApiError(
             400,
