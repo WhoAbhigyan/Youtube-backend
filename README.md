@@ -14,6 +14,8 @@ The project focuses on building a scalable backend architecture while providing 
 
 The goal is not just to build a video-sharing interface, but to understand how real-world applications manage authentication, data, media storage, API communication, and backend business logic.
 
+The project is also evolving beyond traditional video sharing, with a **YouTube-style live streaming feature currently under development**. This includes building the backend infrastructure for creating and scheduling live streams, managing stream states, tracking viewers, and enabling interactions such as likes. The long-term goal is to integrate real-time broadcasting capabilities and bring a more complete live streaming experience to TubeVideo.
+
 ## Tech Stack
 
 ### Frontend
