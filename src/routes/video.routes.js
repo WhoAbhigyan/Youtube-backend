@@ -20,9 +20,9 @@ router.post(
     ]),
     uploadVideo
 )
-router.get("/feed",verifyJWT,getFeedVideos)
-router.get("/allVideos",verifyJWT,getAllVideos)
-router.get("/:videoId", verifyJWT, getVideoById);
+router.get("/feed",getFeedVideos)
+router.get("/allVideos",getAllVideos)
+router.get("/:videoId", getVideoById);
 router.patch(
     "/:videoId",
     verifyJWT,

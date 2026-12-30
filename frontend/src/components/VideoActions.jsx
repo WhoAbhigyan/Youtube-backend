@@ -4,6 +4,7 @@ import { CheckIcon, BookmarkIcon, DislikeIcon, LikeIcon, ShareIcon } from "./Ico
 import { likeApi } from "../services/endpoints";
 import { getErrorMessage } from "../services/api";
 import useLikedVideos, { invalidateLikedVideos } from "../hooks/useLikedVideos";
+import useAuth from "../hooks/useAuth";
 import { cx } from "../utils/format";
 import "./VideoActions.css";
 
@@ -22,12 +23,12 @@ const ActionButton = ({ icon: Icon, label, active, onClick, disabled, title, pen
 );
 
 const VideoActions = ({ video }) => {
+    const { user } = useAuth();
     const { isLiked, loading } = useLikedVideos();
+
     const [liked, setLiked] = useState(false);
     const [pending, setPending] = useState(false);
     const [error, setError] = useState("");
-    // keyed by action so a like confirmation is never shown under the share
-    // button, and vice versa
     const [notices, setNotices] = useState({});
     const [saveOpen, setSaveOpen] = useState(false);
 
@@ -42,12 +43,16 @@ const VideoActions = ({ video }) => {
             return next;
         });
 
-    // the liked state comes from the backend, not from local optimism
     useEffect(() => {
         if (!loading) setLiked(isLiked(video._id));
     }, [loading, isLiked, video._id]);
 
     const toggleLike = async () => {
+        if (!user) {
+            notify("like", "Please log in to like this video.");
+            return;
+        }
+
         if (pending) return;
 
         setPending(true);
@@ -75,7 +80,6 @@ const VideoActions = ({ video }) => {
                 await navigator.share({ title: video.title, url });
                 return;
             } catch (err) {
-                // the user dismissed the native sheet, nothing to report
                 if (err?.name === "AbortError") return;
             }
         }
@@ -109,11 +113,22 @@ const VideoActions = ({ video }) => {
             </div>
 
             <div className="vactions__group">
-                <ActionButton icon={ShareIcon} label="Share" onClick={share} />
+                <ActionButton
+                    icon={ShareIcon}
+                    label="Share"
+                    onClick={share}
+                />
                 <ActionButton
                     icon={BookmarkIcon}
                     label="Save"
-                    onClick={() => setSaveOpen(true)}
+                    onClick={() => {
+                        if (!user) {
+                            notify("save", "Please log in to save videos to playlists.");
+                            return;
+                        }
+
+                        setSaveOpen(true);
+                    }}
                     title="Save to a playlist"
                 />
             </div>

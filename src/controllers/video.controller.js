@@ -213,10 +213,17 @@ const getVideoById = asyncHandler(async (req, res) => {
     // a view is registered on this fetch: the existing "views" field is incremented
     // in the same query so the response already carries the updated count.
     // the frontend requests a video once per videoId, so one page visit = one view.
-    const video = await Video.findByIdAndUpdate(
-        videoId,
-        { $inc: { views: 1 } },
-        { new: true }
+        const video = await Video.findOneAndUpdate(
+        {
+            _id: videoId,
+            isPublished: true
+        },
+        {
+            $inc: { views: 1 }
+        },
+        {
+            new: true
+        }
     ).populate({
         path: "owner",
         select: "fullName username avatar"

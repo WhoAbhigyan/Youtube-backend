@@ -18,10 +18,12 @@ const Comment = ({ comment, currentUserId, onDelete }) => {
     const isOwner = comment.owner?._id === currentUserId;
 
     const toggleLike = async () => {
+        if (!currentUserId) return;
         if (pending) return;
 
         setPending(true);
         setError("");
+
         try {
             const result = await likeApi.toggleComment(comment._id);
             setLiked(result.liked);
@@ -34,8 +36,11 @@ const Comment = ({ comment, currentUserId, onDelete }) => {
     };
 
     const remove = async () => {
+        if (!isOwner || pending) return;
+
         setPending(true);
         setError("");
+
         try {
             await commentApi.remove(comment._id);
             onDelete(comment._id);
@@ -55,23 +60,29 @@ const Comment = ({ comment, currentUserId, onDelete }) => {
                     <span className="comment__author">
                         {comment.owner?.fullName || comment.owner?.username || "Unknown"}
                     </span>
-                    <span className="comment__handle">@{comment.owner?.username ?? "unknown"}</span>
-                    <span className="comment__time">{timeAgo(comment.createdAt)}</span>
+                    <span className="comment__handle">
+                        @{comment.owner?.username ?? "unknown"}
+                    </span>
+                    <span className="comment__time">
+                        {timeAgo(comment.createdAt)}
+                    </span>
                 </div>
 
                 <p className="comment__text">{comment.content}</p>
 
                 <div className="comment__actions">
-                    <button
-                        type="button"
-                        className={cx("comment__action", liked && "comment__action--active")}
-                        onClick={toggleLike}
-                        disabled={pending}
-                        aria-pressed={liked}
-                    >
-                        {pending ? <span className="spinner spinner--sm" /> : <LikeIcon size={16} />}
-                        <span className="sr-only">{liked ? "Remove like" : "Like comment"}</span>
-                    </button>
+                    {currentUserId && (
+                        <button
+                            type="button"
+                            className={cx("comment__action", liked && "comment__action--active")}
+                            onClick={toggleLike}
+                            disabled={pending}
+                            aria-pressed={liked}
+                        >
+                            {pending ? <span className="spinner spinner--sm" /> : <LikeIcon size={16} />}
+                            <span className="sr-only">{liked ? "Remove like" : "Like comment"}</span>
+                        </button>
+                    )}
 
                     {isOwner && (
                         <button
@@ -94,6 +105,7 @@ const Comment = ({ comment, currentUserId, onDelete }) => {
 
 const CommentSection = ({ videoId }) => {
     const { user } = useAuth();
+
     const [comments, setComments] = useState([]);
     const [totalDocs, setTotalDocs] = useState(0);
     const [page, setPage] = useState(1);
@@ -107,8 +119,14 @@ const CommentSection = ({ videoId }) => {
 
     const load = useCallback(
         async (targetPage, append) => {
-            const data = await commentApi.list(videoId, { page: targetPage, limit: COMMENT_PAGE_SIZE });
-            setComments((current) => (append ? [...current, ...data.docs] : data.docs));
+            const data = await commentApi.list(videoId, {
+                page: targetPage,
+                limit: COMMENT_PAGE_SIZE
+            });
+
+            setComments((current) =>
+                append ? [...current, ...data.docs] : data.docs
+            );
             setTotalDocs(data.totalDocs);
             setHasNextPage(data.hasNextPage);
             setPage(data.page);
@@ -127,7 +145,11 @@ const CommentSection = ({ videoId }) => {
         load(1, false)
             .catch((err) => {
                 console.error("Failed to load comments:", err);
-                if (active) setListError(getErrorMessage(err, "Could not load comments"));
+                if (active) {
+                    setListError(
+                        getErrorMessage(err, "Could not load comments")
+                    );
+                }
             })
             .finally(() => {
                 if (active) setLoading(false);
@@ -140,6 +162,12 @@ const CommentSection = ({ videoId }) => {
 
     const submit = async (event) => {
         event.preventDefault();
+
+        if (!user) {
+            setPostError("Please log in to post a comment.");
+            return;
+        }
+
         if (posting || !draft.trim()) return;
 
         setPosting(true);
@@ -147,13 +175,19 @@ const CommentSection = ({ videoId }) => {
 
         try {
             const created = await commentApi.add(videoId, draft.trim());
-            // the response is the stored comment; attach the current user for display
-            setComments((current) => [{ ...created, owner: user }, ...current]);
+
+            setComments((current) => [
+                { ...created, owner: user },
+                ...current
+            ]);
+
             setTotalDocs((count) => count + 1);
             setDraft("");
         } catch (err) {
             console.error("Failed to post comment:", err);
-            setPostError(getErrorMessage(err, "Could not post your comment"));
+            setPostError(
+                getErrorMessage(err, "Could not post your comment")
+            );
         } finally {
             setPosting(false);
         }
@@ -161,39 +195,52 @@ const CommentSection = ({ videoId }) => {
 
     const loadMore = async () => {
         setLoadingMore(true);
+
         try {
             await load(page + 1, true);
         } catch (err) {
             console.error("Failed to load more comments:", err);
-            setListError(getErrorMessage(err, "Could not load more comments"));
+            setListError(
+                getErrorMessage(err, "Could not load more comments")
+            );
         } finally {
             setLoadingMore(false);
         }
     };
 
     const removeComment = (commentId) => {
-        setComments((current) => current.filter((comment) => comment._id !== commentId));
+        setComments((current) =>
+            current.filter((comment) => comment._id !== commentId)
+        );
         setTotalDocs((count) => Math.max(0, count - 1));
     };
 
     return (
         <section className="comments" aria-label="Comments">
             <header className="comments__head">
-                <h2 className="comments__title">{totalDocs} Comments</h2>
+                <h2 className="comments__title">
+                    {totalDocs} Comments
+                </h2>
             </header>
 
             <form className="comments__composer" onSubmit={submit}>
                 <Avatar user={user} size={40} />
+
                 <div className="comments__composer-body">
                     <input
                         className="comments__input"
                         type="text"
                         value={draft}
                         onChange={(event) => setDraft(event.target.value)}
-                        placeholder="Add a comment…"
+                        placeholder={
+                            user
+                                ? "Add a comment…"
+                                : "Log in to join the conversation"
+                        }
                         aria-label="Add a comment"
                         maxLength={1000}
                     />
+
                     {draft.trim() && (
                         <div className="comments__composer-actions">
                             <button
@@ -204,7 +251,12 @@ const CommentSection = ({ videoId }) => {
                             >
                                 Cancel
                             </button>
-                            <button type="submit" className="btn btn--primary btn--sm" disabled={posting}>
+
+                            <button
+                                type="submit"
+                                className="btn btn--primary btn--sm"
+                                disabled={posting}
+                            >
                                 {posting && <span className="spinner spinner--sm" />}
                                 {posting ? "Posting…" : "Comment"}
                             </button>

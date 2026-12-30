@@ -22,29 +22,36 @@ import Community from "./pages/Community";
 const App = () => (
     <BrowserRouter>
         <Routes>
-            {/* every backend endpoint is behind verifyJWT */}
+            {/* Public routes: no login required */}
+            <Route element={<Layout />}>
+                <Route path="/" element={<Home />} />
+                <Route path="/watch/:videoId" element={<WatchVideo />} />
+                <Route path="/channel/:username" element={<Channel />} />
+            </Route>
+
+            {/* Protected routes: login required */}
             <Route element={<ProtectedRoute />}>
                 <Route element={<Layout />}>
-                    <Route path="/" element={<Home />} />
-                    <Route path="/watch/:videoId" element={<WatchVideo />} />
                     <Route path="/upload" element={<UploadVideo />} />
                     <Route path="/dashboard" element={<Dashboard />} />
                     <Route path="/profile" element={<Profile />} />
-                    <Route path="/channel/:username" element={<Channel />} />
                     <Route path="/playlists" element={<Playlists />} />
                     <Route path="/playlist/:playlistId" element={<PlaylistDetail />} />
                     <Route path="/subscriptions" element={<Subscriptions />} />
                     <Route path="/liked" element={<LikedVideos />} />
                     <Route path="/history" element={<History />} />
                     <Route path="/community" element={<Community />} />
-                    <Route path="*" element={<NotFound />} />
                 </Route>
             </Route>
 
+            {/* Authentication pages */}
             <Route element={<PublicRoute />}>
                 <Route path="/login" element={<Login />} />
                 <Route path="/register" element={<Register />} />
             </Route>
+
+            {/* Fallback */}
+            <Route path="*" element={<NotFound />} />
         </Routes>
     </BrowserRouter>
 );

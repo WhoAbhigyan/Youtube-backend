@@ -131,26 +131,34 @@ const WatchVideo = () => {
 
     // ADD VIDEO TO WATCH HISTORY
     const handleVideoPlay = async () => {
-        if (historyAdded.current) {
-            return;
-        }
 
-        historyAdded.current = true;
+    // Anonymous visitors can watch videos,
+    // but their watch history is not saved.
+    if (!user) {
+        return;
+    }
 
-        try {
-            await authApi.addToWatchHistory(videoId);
+    if (historyAdded.current) {
+        return;
+    }
 
-            console.log("Added to watch history");
-        } catch (err) {
-            console.error(
-                "Failed to add watch history:",
-                getErrorMessage(err)
-            );
+    historyAdded.current = true;
 
-            // Allow another attempt if request fails
-            historyAdded.current = false;
-        }
-    };
+    try {
+        await authApi.addToWatchHistory(videoId);
+
+        console.log("Added to watch history");
+
+    } catch (err) {
+
+        console.error(
+            "Failed to add watch history:",
+            getErrorMessage(err)
+        );
+
+        historyAdded.current = false;
+    }
+};
 
     if (loading) {
         return (
