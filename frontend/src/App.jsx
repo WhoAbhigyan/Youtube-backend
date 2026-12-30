@@ -1,4 +1,5 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { Analytics } from "@vercel/analytics/react";
 
 import Layout from "./components/Layout";
 import { ProtectedRoute, PublicRoute } from "./components/RouteGuards";
@@ -53,6 +54,8 @@ const App = () => (
             {/* Fallback */}
             <Route path="*" element={<NotFound />} />
         </Routes>
+
+        <Analytics />
     </BrowserRouter>
 );
 
